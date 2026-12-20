@@ -18,7 +18,7 @@ build-type:      Simple
 extra-doc-files: CHANGELOG.md
 
 common language
-  build-depends:      base >=4.10 && <4.21
+  build-depends:      base >=4.10 && <4.23
   default-extensions:
     NoFieldSelectors
     NoImplicitPrelude
