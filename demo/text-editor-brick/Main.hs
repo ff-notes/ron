@@ -125,10 +125,8 @@ sync storage state@MyState{editor, document} reload =
     runStorage storage $ do
         let Document{objectFrame} = document
         objectFrame' <-
-            execObjectState objectFrame $
-                RGA.editText $
-                    Text.unlines $
-                        getEditContents editor
+            execObjectState objectFrame . RGA.editText . Text.unlines $
+                getEditContents editor
         createVersion (Just (theDoc, document)) objectFrame'
         if reload then do
             document'@Document{objectFrame} <- loadDocument theDoc

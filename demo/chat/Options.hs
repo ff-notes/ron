@@ -121,24 +121,24 @@ parseOptions =
 parser :: Parser Options
 parser = do
     database <-
-        strOption
-            $ long "data"
-            <> metavar "FILE"
-            <> help "database (default: ./ron-demo-chat.sqlite)"
-            <> value "./ron-demo-chat.sqlite"
+        strOption $
+            long "data"
+                <> metavar "FILE"
+                <> help "database (default: ./ron-demo-chat.sqlite)"
+                <> value "./ron-demo-chat.sqlite"
     logFile <-
-        strOption
-            $ long "log"
-            <> metavar "FILE"
-            <> help "logfile (default: ./log.txt)"
-            <> value "./log.txt"
+        strOption $
+            long "log"
+                <> metavar "FILE"
+                <> help "logfile (default: ./log.txt)"
+                <> value "./log.txt"
     cmd <-
-        subparser
-            $ command "show" (i pShow "Offline: Show chat messages and exit")
-            <> command "post" (i pPost "Offline: Post messages to chat")
-            <> command "edit" (i pEdit "Offline: Edit message text")
-            <> command "node" (i pNode "Start node without UI")
-            <> command "ui" (i pUI "Start UI with network node")
+        subparser $
+            command "show" (i pShow "Offline: Show chat messages and exit")
+                <> command "post" (i pPost "Offline: Post messages to chat")
+                <> command "edit" (i pEdit "Offline: Edit message text")
+                <> command "node" (i pNode "Start node without UI")
+                <> command "ui" (i pUI "Start UI with network node")
     pure Options{database, logFile, cmd}
   where
     pShow = pure Show
@@ -163,16 +163,16 @@ parser = do
 nodeOptions :: Parser NodeOptions
 nodeOptions = do
     peers <-
-        many
-            $ option
+        many $
+            option
                 readPeer
                 ( long "peer"
                     <> metavar "PORT"
                     <> help "Connect to peers using specifed ports"
                 )
     listenPorts <-
-        many
-            $ option
+        many $
+            option
                 auto
                 ( long "listen"
                     <> metavar "PORT"

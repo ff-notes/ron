@@ -2,7 +2,6 @@
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 {-# LANGUAGE ImportQualifiedPost #-}
 {-# LANGUAGE InstanceSigs #-}
-{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 {-# LANGUAGE TypeApplications #-}
 
@@ -54,9 +53,8 @@ newtype StorageSim a = StorageSim (StateT TestDB (ReplicaSimT (Either Error)) a)
 
 runStorageSim :: TestDB -> StorageSim a -> Either Error (a, TestDB)
 runStorageSim db (StorageSim action) =
-    runNetworkSimT $
-        runReplicaSimT (mkReplica ApplicationSpecific 34) $
-            runStateT action db
+    runNetworkSimT . runReplicaSimT (mkReplica ApplicationSpecific 34) $
+        runStateT action db
 
 instance MonadStorage StorageSim where
     getCollections = StorageSim $ gets Map.keys
@@ -102,8 +100,4 @@ instance MonadStorage StorageSim where
 m !. a = fromMaybe Map.empty $ m !? a
 
 mapTake :: (Ord k) => k -> Map k a -> Maybe (a, Map k a)
-mapTake k = getCompose . Map.alterF (Compose . f) k
-  where
-    f = \case
-        Nothing -> Nothing
-        Just a -> Just (a, Nothing)
+mapTake k = getCompose . Map.alterF (Compose . fmap (,Nothing)) k

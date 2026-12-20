@@ -133,13 +133,12 @@ stateToWireChunk rep = wireStateChunk @rep $ StateChunk $ stateToChunk @rep rep
 stateFromWireChunk ::
     forall a m. (MonadE m, Reducible a) => WireStateChunk -> m a
 stateFromWireChunk WireStateChunk{stateType, stateBody} = do
-    unless (stateType == reducibleOpType @a) $
-        throwError $
-            Error
-                "bad type"
-                [ Error ("expected " <> show (reducibleOpType @a)) []
-                , Error ("got " <> show stateType) []
-                ]
+    unless (stateType == reducibleOpType @a) . throwError $
+        Error
+            "bad type"
+            [ Error ("expected " <> show (reducibleOpType @a)) []
+            , Error ("got " <> show stateType) []
+            ]
     pure $ stateFromChunk stateBody
 
 data ReducedChunk = ReducedChunk
@@ -297,13 +296,12 @@ getObjectStateChunk = do
     WireStateChunk{stateType, stateBody} <-
         liftMaybe ("no object " <> show uuid <> " in chunk") $
             Map.lookup uuid frame
-    unless (stateType == reducibleOpType @(Rep a)) $
-        throwError $
-            Error
-                "bad type"
-                [ Error ("expected " <> show (reducibleOpType @(Rep a))) []
-                , Error ("got " <> show stateType) []
-                ]
+    unless (stateType == reducibleOpType @(Rep a)) . throwError $
+        Error
+            "bad type"
+            [ Error ("expected " <> show (reducibleOpType @(Rep a))) []
+            , Error ("got " <> show stateType) []
+            ]
     pure $ StateChunk stateBody
 
 modifyObjectStateChunk ::

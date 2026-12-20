@@ -84,16 +84,16 @@ dialog db conn = do
             liftIO $ WS.sendBinaryData conn $ Aeson.encode $ NetPatch patch
 
     -- receive
-    liftIOOp (WS.withPingThread conn 30 (pure ()))
-        $ forever do
+    liftIOOp (WS.withPingThread conn 30 (pure ())) $
+        forever do
             messageData <- liftIO $ WS.receiveData conn
             case Aeson.eitherDecode messageData of
                 Left e ->
-                    error
-                        $ "NetNode.dialog: Aeson.eitherDecode: "
-                        <> e
-                        <> ", messageData = "
-                        <> show messageData
+                    error $
+                        "NetNode.dialog: Aeson.eitherDecode: "
+                            <> e
+                            <> ", messageData = "
+                            <> show messageData
                 Right netMessage -> do
                     $logInfo $ "Received " <> show netMessage
                     case netMessage of

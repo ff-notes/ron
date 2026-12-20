@@ -281,9 +281,9 @@ validateParsed Env{userTypes} = traverse_ $ \case
     DStructSet Struct{fields} -> validateStruct fields
   where
     validateName name =
-        unless (name `Map.member` userTypes || name `Map.member` prelude) $
-            fail $
-                "validateParsed: unknown type name " ++ Text.unpack name
+        unless (name `Map.member` userTypes || name `Map.member` prelude)
+            . fail
+            $ "validateParsed: unknown type name " ++ Text.unpack name
     validateExpr = \case
         Use name -> validateName name
         Apply name args -> do
@@ -329,9 +329,8 @@ validateResolved = traverse_ $ \case
                 Max -> fail'' "objects are not ordered"
                 Min -> fail'' "objects are not ordered"
             fail' msg =
-                fail $
-                    Text.unpack $
-                        structName <> "." <> fieldName <> ": " <> msg
+                fail . Text.unpack $
+                    structName <> "." <> fieldName <> ": " <> msg
             fail'' msg =
                 fail' $
                     msg

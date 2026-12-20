@@ -120,12 +120,11 @@ parseChunk size = label "WireChunk" $ do
 -- | Assert that is such as expected
 assertSize :: (MonadFail f) => Size -> Int -> f ()
 assertSize expected consumed =
-    when (consumed /= fromIntegral expected) $
-        fail $
-            "size mismatch: expected "
-                ++ show expected
-                ++ ", got "
-                ++ show consumed
+    when (consumed /= fromIntegral expected) . fail $
+        "size mismatch: expected "
+            ++ show expected
+            ++ ", got "
+            ++ show consumed
 
 -- | 'Parser' for a sequence of reduced ops
 parseReducedOps :: Int -> Parser [Op]
@@ -144,9 +143,8 @@ parseReducedOps = label "[Op]" . go
 parseDescAndClosedOp :: Parser (OpTerm, ClosedOp)
 parseDescAndClosedOp = label "d+ClosedOp" $ do
     (desc, size) <- parseDesc
-    unless (size == 0) $
-        fail $
-            "desc = " ++ show desc ++ ", size = " ++ show size
+    unless (size == 0) . fail $
+        "desc = " ++ show desc ++ ", size = " ++ show size
     case desc of
         DOpClosed -> (TClosed,) <$> parseClosedOp
         DOpHeader -> (THeader,) <$> parseClosedOp
@@ -157,9 +155,8 @@ parseDescAndClosedOp = label "d+ClosedOp" $ do
 parseDescAndReducedOp :: Parser (OpTerm, Op)
 parseDescAndReducedOp = label "d+ClosedOp" $ do
     (desc, size) <- parseDesc
-    unless (size == 0) $
-        fail $
-            "desc = " ++ show desc ++ ", size = " ++ show size
+    unless (size == 0) . fail $
+        "desc = " ++ show desc ++ ", size = " ++ show size
     case desc of
         DOpReduced -> (TReduced,) <$> parseOpenOp
         _ -> fail $ "unimplemented " ++ show desc

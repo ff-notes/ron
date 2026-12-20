@@ -87,12 +87,11 @@ reduceWireFrame chunks = values' ++ queries
     opTypeAndObject ClosedOp{..} = (reducerId, objectId)
     (queries, values) = partition isQuery chunks
     values' =
-        fold $
-            Map.mapWithKey reduceWireFrameByType $
-                NonEmpty.fromList
-                    <$> Map.fromListWith
-                        (++)
-                        [(chunkTypeAndObject value, [value]) | value <- values]
+        fold . Map.mapWithKey reduceWireFrameByType $
+            NonEmpty.fromList
+                <$> Map.fromListWith
+                    (++)
+                    [(chunkTypeAndObject value, [value]) | value <- values]
 
 reduceWireFrameByType :: (UUID, UUID) -> NonEmpty WireChunk -> [WireChunk]
 reduceWireFrameByType (typ, obj) = case reducers !? typ of

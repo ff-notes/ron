@@ -82,9 +82,8 @@ serializeReducedChunk isQuery WireReducedChunk{wrcHeader, wrcBody} =
         pure $ BSL.intercalate "\t" [h, if isQuery then "?" else "!"]
     serializeBody = state \ClosedOp{op = opBefore, ..} ->
         let (body, opAfter) =
-                (`runState` opBefore) $
-                    for (packOps wrcBody) $
-                        fmap ("\t" <>) . serializeReducedOpPack objectId
+                (`runState` opBefore) . for (packOps wrcBody) $
+                    fmap ("\t" <>) . serializeReducedOpPack objectId
         in  (body, ClosedOp{op = opAfter, ..})
 
 data Pack p = Pack

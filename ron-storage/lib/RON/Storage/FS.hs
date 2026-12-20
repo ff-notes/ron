@@ -105,10 +105,7 @@ newtype Storage a = Storage (ExceptT Error (ReaderT Handle EpochClock) a)
 -- | Run a 'Storage' action
 runStorage :: (HasCallStack) => Handle -> Storage a -> IO a
 runStorage h@Handle{replica, clock} (Storage action) = do
-    res <-
-        runEpochClock replica clock $
-            (`runReaderT` h) $
-                runExceptT action
+    res <- runEpochClock replica clock . (`runReaderT` h) $ runExceptT action
     either throwIO pure res
 
 instance ReplicaClock Storage where
@@ -159,23 +156,22 @@ instance MonadStorage Storage where
         newPathCanon <- liftIO $ canonicalizePath newPath
         when (newPathCanon /= oldPathCanon) $ do
             newPathExists <- liftIO $ doesPathExist newPath
-            when newPathExists $
-                throwErrorString $
-                    unwords
-                        [ "changeDocId"
-                        , show old
-                        , "["
-                        , oldPath
-                        , "->"
-                        , oldPathCanon
-                        , "]"
-                        , show new
-                        , "["
-                        , newPath
-                        , "->"
-                        , newPathCanon
-                        , "]: internal error: new document id is already taken"
-                        ]
+            when newPathExists . throwErrorString $
+                unwords
+                    [ "changeDocId"
+                    , show old
+                    , "["
+                    , oldPath
+                    , "->"
+                    , oldPathCanon
+                    , "]"
+                    , show new
+                    , "["
+                    , newPath
+                    , "->"
+                    , newPathCanon
+                    , "]: internal error: new document id is already taken"
+                    ]
             liftIO $ renameDirectory oldPath newPath
 
 -- | Storage handle (uses the “Handle pattern”).

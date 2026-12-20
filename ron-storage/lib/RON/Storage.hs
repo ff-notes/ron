@@ -54,9 +54,9 @@ loadDocument docid = loadRetry (3 :: Int)
                     readResults <-
                         errorContext ("document " <> show docid) $
                             for versions \ver ->
-                                try $
-                                    errorContext ("version " <> Text.pack ver) $
-                                        readVersion docid ver
+                                try
+                                    . errorContext ("version " <> Text.pack ver)
+                                    $ readVersion docid ver
                     liftEither $ wrapDoc <$> vsconcat readResults
         | otherwise = throwError "Maximum retries exceeded"
 

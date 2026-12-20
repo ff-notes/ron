@@ -112,10 +112,8 @@ appStartEvent = vScrollToEnd $ viewportScroll VPMessages
 appDraw :: Text -> State -> [Widget VP]
 appDraw username State{userMessages, messageInput} =
     [ vBox
-        [ viewport VPMessages Brick.Vertical $
-            vBox $
-                map renderMessage $
-                    sortOn (.postTime) userMessages
+        [ viewport VPMessages Brick.Vertical . vBox . map renderMessage $
+            sortOn (.postTime) userMessages
         , border $
             vBox
                 [ txt $ username <> ":"
@@ -157,9 +155,8 @@ appHandleEvent Env{username, onMessagePosted} event = do
                     #messageInput .= emptyEditor
               where
                 text =
-                    Text.strip $
-                        Text.intercalate "\n" $
-                            getEditContents messageInput
+                    Text.strip . Text.intercalate "\n" $
+                        getEditContents messageInput
             _ -> do
                 vScrollToEnd $ viewportScroll VPMessages
                 zoom #messageInput $ handleEditorEvent event

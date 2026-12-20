@@ -16,13 +16,12 @@ main :: IO ()
 main =
     pPrint $ runExcept $ runNetworkSimT do
         state1 <-
-            runReplicaSimT (mkReplica ApplicationSpecific 1) $
-                newObjectFrame $
-                    ORSet []
+            runReplicaSimT (mkReplica ApplicationSpecific 1) . newObjectFrame $
+                ORSet []
         pTraceShowM state1
         state2 <-
-            runReplicaSimT (mkReplica ApplicationSpecific 2) $
-                execObjectState state1 $
-                    ORSet.addValue $
-                        ORSet ["ab" :: Text]
+            runReplicaSimT (mkReplica ApplicationSpecific 2)
+                . execObjectState state1
+                . ORSet.addValue
+                $ ORSet ["ab" :: Text]
         pTraceShowM state2

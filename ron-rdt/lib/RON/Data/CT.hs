@@ -182,10 +182,8 @@ instance (Replicated a) => ReplicatedAsObject (CT a) where
 
     readObject = do
         StateChunk stateBody <- getObjectStateChunk
-        fmap CT $
-            traverse (fromRon . snd) $
-                aliveWithIndices $
-                    stateFromChunk stateBody
+        fmap CT . traverse (fromRon . snd) . aliveWithIndices $
+            stateFromChunk stateBody
 
 {- | Replace content of the CT through introducing changes detected by
 'getGroupedDiffBy'.

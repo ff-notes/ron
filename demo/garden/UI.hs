@@ -112,9 +112,8 @@ draw World{tree, target, viewPort, cursorPos} =
 
     -- TODO a kind of zigomorphism?
     walk (Node Bud{x, y} subs) =
-        [ color (colorFromOrigin id') $
-            line $
-                map translatePos [(x, y), (x', y')]
+        [ color (colorFromOrigin id') . line $
+            map translatePos [(x, y), (x', y')]
         | Node Bud{x = x', y = y', id = id'} _ <- subs
         ]
             ++ concatMap walk subs
@@ -163,15 +162,14 @@ onEvent db event world@World{viewPort = vp, tree, target} =
 
 targetNear :: Tree Bud -> Point -> Maybe Bud
 targetNear tree m =
-    fmap snd $
-        listToMaybe $
-            sortOn
-                fst
-                [ (d, bud)
-                | bud@Bud{x, y} <- toList tree
-                , let d = dist (x, y) m
-                , d < targetRadius
-                ]
+    fmap snd . listToMaybe $
+        sortOn
+            fst
+            [ (d, bud)
+            | bud@Bud{x, y} <- toList tree
+            , let d = dist (x, y) m
+            , d < targetRadius
+            ]
 
 onTick ::
     (MonadLogger m, MonadUnliftIO m) =>

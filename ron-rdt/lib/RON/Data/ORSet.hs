@@ -484,10 +484,8 @@ viewFieldMax ::
     StateChunk ORSetRep ->
     m (Maybe a)
 viewFieldMax field (StateChunk stateBody) =
-    errorContext "ORSet.viewFieldMax" $
-        fmap maximumMay $
-            traverse fromPayload $
-                filterAliveFieldPayloads field stateBody
+    errorContext "ORSet.viewFieldMax" . fmap maximumMay . traverse fromPayload $
+        filterAliveFieldPayloads field stateBody
 
 -- | Decode field value, keep min value only, only for Integer and Float
 viewFieldMin ::
@@ -498,10 +496,8 @@ viewFieldMin ::
     StateChunk ORSetRep ->
     m (Maybe a)
 viewFieldMin field (StateChunk stateBody) =
-    errorContext "ORSet.viewFieldMin" $
-        fmap minimumMay $
-            traverse fromPayload $
-                filterAliveFieldPayloads field stateBody
+    errorContext "ORSet.viewFieldMin" . fmap minimumMay . traverse fromPayload $
+        filterAliveFieldPayloads field stateBody
 
 -- | Decode field value, keep all versions
 viewFieldSet ::
@@ -512,9 +508,8 @@ viewFieldSet ::
     StateChunk ORSetRep ->
     m [a]
 viewFieldSet field (StateChunk stateBody) =
-    errorContext "ORSet.viewFieldSet" $
-        traverse fromRon $
-            filterAliveFieldPayloads field stateBody
+    errorContext "ORSet.viewFieldSet" . traverse fromRon $
+        filterAliveFieldPayloads field stateBody
 
 -- | Pseudo-lens to an object inside a specified field
 zoomFieldObject ::

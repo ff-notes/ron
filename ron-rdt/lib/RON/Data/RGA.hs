@@ -119,11 +119,10 @@ vertexListToOps v@VertexList{..} = go listHead listItems
     go root items =
         let VertexListItem{..} =
                 HashMap.lookupDefault
-                    ( error $
-                        unlines $
-                            ["Cannot find vertex id", show root, "in array"]
-                                ++ map show (HashMap.toList items)
-                                ++ ["Original array is", show v]
+                    ( error . unlines $
+                        ["Cannot find vertex id", show root, "in array"]
+                            ++ map show (HashMap.toList items)
+                            ++ ["Original array is", show v]
                     )
                     root
                     items
@@ -342,9 +341,9 @@ applyRemoval parent tombstone targetItems = do
 
 merge :: VertexList -> VertexList -> VertexList
 merge v1 v2 =
-    fromMaybe (error "merge of non-empty lists cannot be empty") $
-        vertexListFromOps $
-            (merge' `on` vertexListToOps) v1 v2
+    fromMaybe (error "merge of non-empty lists cannot be empty")
+        . vertexListFromOps
+        $ (merge' `on` vertexListToOps) v1 v2
 
 merge' :: [Vertex] -> [Vertex] -> [Vertex]
 merge' [] vs2 = vs2

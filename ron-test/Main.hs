@@ -280,10 +280,10 @@ prop_name_roundtip = property do
         pure (dropZeroesEnd sc, dropZeroesEnd n)
   where
     genName =
-        fmap (dropZeroesEnd . BS.pack) $
-            Gen.list (Range.linear 1 10) $
-                Gen.element $
-                    BS.unpack Base64.alphabet
+        fmap (dropZeroesEnd . BS.pack)
+            . Gen.list (Range.linear 1 10)
+            . Gen.element
+            $ BS.unpack Base64.alphabet
     dropZeroesEnd = fst . BSC.spanEnd (== '0')
 
 prop_ron_json_example =
@@ -479,10 +479,8 @@ prop_RGA_insertAfter = property do
     (replica1, replica2) <- forAll $ replicateM2 Gen.replicaA
     evalExceptT $ runNetworkSimT do
         rgaState <-
-            runReplicaSimT replica1 $
-                newObjectFrameWith $
-                    RGA.newFromText $
-                        prefix <> suffix
+            runReplicaSimT replica1 . newObjectFrameWith . RGA.newFromText $
+                prefix <> suffix
         rgaIndices <- evalObjectState rgaState RGA.getAliveIndices
         annotateShow rgaIndices
         let pos = rgaIndices !! (Text.length prefix - 1)
@@ -501,10 +499,8 @@ prop_CT_insertAfter = property do
     (replica1, replica2) <- forAll $ replicateM2 Gen.replicaA
     evalExceptT $ runNetworkSimT do
         ctState <-
-            runReplicaSimT replica1 $
-                newObjectFrameWith $
-                    CT.newFromText $
-                        prefix <> suffix
+            runReplicaSimT replica1 . newObjectFrameWith . CT.newFromText $
+                prefix <> suffix
         annotateShow ctState
         ctWithIndices <- evalObjectState ctState CT.getAliveWithIndices
         annotateShow ctWithIndices
